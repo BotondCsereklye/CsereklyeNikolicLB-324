@@ -1,0 +1,30 @@
+name: Tests vor der Auslieferung
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: pytest (${{ matrix.platform }})
+    runs-on: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ubuntu-latest, windows-latest]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Testabhängigkeiten installieren
+        run: python -m pip install -r requirements-dev.txt
+      - name: Tests unter Standard-Systemencoding ausführen
+        env:
+          PYTHONUTF8: '0'
+        run: python -m pytest

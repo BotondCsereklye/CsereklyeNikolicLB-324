@@ -23,16 +23,16 @@ def build_package(output_dir=None):
     commit = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
     ).strip()
+    payload = {name: (ROOT / name).read_bytes() for name in RUNTIME_FILES}
     version = next(
         ast.literal_eval(node.value)
-        for node in ast.parse((ROOT / "app.py").read_text()).body
+        for node in ast.parse(payload["app.py"], filename="app.py").body
         if isinstance(node, ast.Assign)
         and any(
             isinstance(target, ast.Name) and target.id == "VERSION"
             for target in node.targets
         )
     )
-    payload = {name: (ROOT / name).read_bytes() for name in RUNTIME_FILES}
     metadata = {
         "version": version,
         "commit": commit,
