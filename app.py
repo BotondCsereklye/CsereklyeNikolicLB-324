@@ -109,12 +109,25 @@ def logout():
 def add_entry():
     if not session.get("logged_in"):
         return redirect(url_for("login"))
-    content = request.form.get("content", "").strip()
-    if not content or len(content) > 5000:
-        abort(400, description="Ein Eintrag braucht 1 bis 5000 Zeichen.")
+    draft = request.form.get("content", "")
+    content = draft.strip()
     happiness = request.form.get("happiness", "😐")
+    errors = {}
+    if not content or len(content) > 5000:
+        errors["content"] = "Ein Eintrag braucht 1 bis 5000 Zeichen."
     if happiness not in MOODS:
-        abort(400, description="Bitte eine der angebotenen Stimmungen auswählen.")
+        errors["happiness"] = "Bitte eine der angebotenen Stimmungen auswählen."
+    if errors:
+        return (
+            render_template(
+                "index.html",
+                entries=entries,
+                draft=draft,
+                selected_mood=happiness,
+                errors=errors,
+            ),
+            400,
+        )
     entry = Entry(content=content, happiness=happiness)
     entries.append(entry)
     return redirect(url_for("index"))

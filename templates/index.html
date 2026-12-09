@@ -14,18 +14,22 @@
     <h1>Mein Tagebbbuch</h1>
 
     {% if session.logged_in %}
-    <form class="panel" method="POST" action="/add_entry">
+    {% set errors = errors | default({}) %}
+    {% set selected_mood = selected_mood | default("😐") %}
+    <form class="panel" method="POST" action="{{ url_for('add_entry') }}">
         <h2>Neuer Eintrag</h2>
         <label for="content">Was möchtest du festhalten?</label>
-        <textarea id="content" name="content" rows="4" maxlength="5000" required placeholder="Dein Tag in deinen Worten …"></textarea>
-        <fieldset>
+        <textarea id="content" name="content" rows="4" maxlength="5000" required placeholder="Dein Tag in deinen Worten …"{% if errors.content %} aria-invalid="true" aria-describedby="entry-content-error"{% endif %}>{{ draft | default('') }}</textarea>
+        {% if errors.content %}<p id="entry-content-error" role="alert">{{ errors.content }}</p>{% endif %}
+        <fieldset{% if errors.happiness %} aria-invalid="true" aria-describedby="entry-mood-error"{% endif %}>
             <legend>Wie fühlst du dich?</legend>
             <div class="moods">
-                <label><input type="radio" name="happiness" value="😃"> 😃 Gut</label>
-                <label><input type="radio" name="happiness" value="😐" checked> 😐 Neutral</label>
-                <label><input type="radio" name="happiness" value="😞"> 😞 Nicht so gut</label>
+                <label><input type="radio" name="happiness" value="😃"{% if selected_mood == '😃' %} checked{% endif %}> 😃 Gut</label>
+                <label><input type="radio" name="happiness" value="😐"{% if selected_mood == '😐' %} checked{% endif %}> 😐 Neutral</label>
+                <label><input type="radio" name="happiness" value="😞"{% if selected_mood == '😞' %} checked{% endif %}> 😞 Nicht so gut</label>
             </div>
         </fieldset>
+        {% if errors.happiness %}<p id="entry-mood-error" role="alert">{{ errors.happiness }}</p>{% endif %}
         <button type="submit">Eintrag speichern</button>
     </form>
     <h2>Deine Einträge</h2>

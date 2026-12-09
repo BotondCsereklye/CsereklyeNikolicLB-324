@@ -19,3 +19,14 @@ def test_invalid_happiness_is_rejected(client):
     )
     assert response.status_code == 400
     assert entries == []
+
+
+def test_invalid_mood_returns_the_escaped_draft_for_correction(client):
+    response = client.post(
+        "/add_entry", data={"content": "<Mein Entwurf>", "happiness": "unknown"}
+    )
+
+    assert response.status_code == 400
+    assert b"&lt;Mein Entwurf&gt;</textarea>" in response.data
+    assert b'aria-describedby="entry-mood-error"' in response.data
+    assert b'<p id="entry-mood-error" role="alert">' in response.data
